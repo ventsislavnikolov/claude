@@ -1,0 +1,159 @@
+---
+title: "Home repo: one agent, many repos"
+description: One repo that holds your shared CLAUDE.md, skills, and docs, and points at your other repos — how to lay it out, set it up, and avoid what Claude Code doesn't load from the others.
+sidebar:
+  label: Home repo
+  icon: house
+---
+
+A feature often touches more than one repo: the storefront, the API, the admin panel. Start Claude in one of
+them and it sees only that one. Copy your skills and rules into all of them and the copies drift apart.
+
+A **home repo** solves both. It's one repo with your shared `CLAUDE.md`, skills, and docs, plus a line for each
+of your other repos. You start Claude there, and it works in the others from there.
+
+The pattern is from [Matt Pocock's video](https://www.youtube.com/watch?v=hWe-j78vNpc) and
+[article](https://www.aihero.dev/the-home-repo-pattern) (November 2026). The Claude Code details below come
+from the official docs for **v2.1.346**.
+
+## Do you need one?
+
+| Your situation | Use |
+| --- | --- |
+| You need one other repo, once | `claude --add-dir ../api`, or `/add-dir` mid-session |
+| You're done here and moving to another repo | `/cd ../api` |
+| You keep working across the same few repos | A home repo |
+| You can put it all in one repo | A monorepo — simpler than all of these |
+
+A home repo is the answer when a monorepo isn't possible, for example because some repos are public and some
+private.
+
+## What goes where
+
+| In the home repo | In each repo |
+| --- | --- |
+| Skills you use everywhere | Skills for that code only |
+| Rules true for every repo | Its own `CLAUDE.md`: build, test, traps |
+| Shared docs: coding standards, glossary, decisions | Its own docs |
+| Scripts and tools that connect them | Its code, history, and issues |
+
+Keep it private. It ends up describing how your whole business works.
+
+## Put the repos inside it
+
+The repos can sit next to the home repo or inside it. For Claude Code, **inside is easier**, because more
+works without extra setup:
+
+| | Inside the home repo | Next to it |
+| --- | --- | --- |
+| Read and edit files | Works | Needs `--add-dir` or `additionalDirectories` |
+| The repo's `CLAUDE.md` | Loads when Claude opens a file there | Doesn't load by default |
+| The repo's skills | Load when Claude opens a file there | Load only with `--add-dir` |
+| The repo's hooks and deny rules | **Don't apply** | **Don't apply** |
+
+There's a bonus. If you start Claude directly in one of the repos, the home `CLAUDE.md` above it still loads.
+The home skills don't.
+
+<FileTree>
+
+- acme/
+  - CLAUDE.md
+  - .gitignore
+  - .ignore
+  - .claude/
+    - settings.json
+    - skills/
+  - docs/
+  - storefront/
+  - payments-api/
+
+</FileTree>
+
+## Set it up
+
+<Steps>
+  <Step title="Make the folder a repo">
+    If your repos already share a parent folder, run `git init` there.
+  </Step>
+  <Step title="Keep the other repos out of git">
+    List each one in `.gitignore`, along with anything private in that folder:
+
+    ```text
+    /storefront/
+    /payments-api/
+    ```
+  </Step>
+  <Step title="Let Claude search them anyway">
+    Search skips whatever is in `.gitignore`, so from the top Claude would find **nothing** in your repos, with
+    no error. Add an `.ignore` file that turns them back on for search only:
+
+    ```text
+    !/storefront/
+    !/payments-api/
+    ```
+  </Step>
+  <Step title="Point at each repo">
+    One line each in `CLAUDE.md`: what it is, where it is, where to clone it from.
+
+    ```md
+    ## Repos
+
+    - Storefront (Next.js): `storefront/`
+      If missing, clone git@github.com:acme/storefront.git
+    - Payments API: `payments-api/`
+      If missing, clone git@github.com:acme/payments-api.git
+
+    Work on a branch in that repo's own worktree. One pull request per repo.
+    ```
+  </Step>
+  <Step title="Move the shared skills in">
+    Into `.claude/skills/`, then delete the copies in the other repos.
+  </Step>
+</Steps>
+
+The [article](https://www.aihero.dev/the-home-repo-pattern) has a prompt that does this with you: it finds your
+repos and duplicate skills, asks about each decision, and changes nothing until you approve the plan.
+
+## What to watch for
+
+:::warning[Each repo's hooks and deny rules stop applying]
+Claude Code reads `.claude/settings.json` from where you started, not from the repos below. If a repo blocks
+reading `.env` or runs a check before finishing, copy that rule into the home repo's settings. Or use
+`/cd payments-api`, which does load that repo's settings.
+:::
+
+<Accordion>
+  <AccordionItem title="Auto mode may block pushes to the other repos" icon="shield-check">
+    By default it trusts the repo you started in and that repo's remotes. Add your organization to
+    `autoMode.environment` in `~/.claude/settings.json`, for example
+    `"Source control: github.com/acme and all repos under it"`. See
+    [Letting Claude work alone](/workflow/hands-off-sessions#stop-approving-auto-mode).
+  </AccordionItem>
+  <AccordionItem title="A repo with only AGENTS.md" icon="file-text">
+    Its `AGENTS.md` won't load on its own when the home repo has a `CLAUDE.md`. Give that repo a `CLAUDE.md`
+    with one line: `@AGENTS.md`.
+  </AccordionItem>
+  <AccordionItem title="claude --worktree copies only the home repo" icon="git-branch">
+    The repos inside aren't part of it, so they won't be in the new worktree. Make the worktree in the repo
+    you're changing: `git -C storefront worktree add ../storefront-checkout -b feat/checkout`. Add the
+    new folder to `.gitignore` and `.ignore` too.
+  </AccordionItem>
+  <AccordionItem title="With the sandbox on, the repos' skills don't load" icon="box">
+    Only the home repo's skills work. For a repo's own, use `/cd` into it.
+  </AccordionItem>
+  <AccordionItem title="More than about 20 repos" icon="folder-tree">
+    Don't list them all in `CLAUDE.md`. Point to one file per area, such as `docs/frontend.md`, and list that
+    area's repos there.
+  </AccordionItem>
+</Accordion>
+
+For a long task in a single repo, still start Claude in that repo. The home repo is for work that crosses them.
+
+<CardGroup cols={2}>
+  <Card title="Skills" href="/reference/skills" icon="sparkles">
+    Where skills live and how to write one.
+  </Card>
+  <Card title="Matt Pocock workflow" href="/workflow/matt-pocock-workflow" icon="route">
+    From an idea to tickets, with the same author's skills.
+  </Card>
+</CardGroup>
