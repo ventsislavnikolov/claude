@@ -229,6 +229,41 @@ Checked against the [official docs](https://code.claude.com/docs/en/code-mode) a
 **v2.1.346** (December 2026). It needs v2.1.323 or newer and Opus 5.5, Sonnet 5.5, Haiku 5.5, or Fable 5.2.
 :::
 
+## A second opinion: the advisor (experimental)
+
+You can work on one model and let a stronger one check it at the moments that matter. That's the **advisor**:
+your main model does the work and usually asks the advisor before it commits to a plan, when the same error keeps coming
+back, and before it says it's done.
+
+```text
+/advisor opus
+```
+
+The choice is saved for later sessions. `/advisor off` turns it off, and `claude --advisor opus` sets it for one
+session only.
+
+| Main model + advisor | Good for |
+| --- | --- |
+| Sonnet + Opus | Everyday work, with Opus checking plans and results |
+| Opus + Fable | Fable's judgment on big decisions without running everything on Fable |
+| Opus + Opus | Important changes where you want an independent check |
+
+The advisor has to be at least as strong as the main model. Sonnet can't advise Opus 5.5.
+
+- **Your main model stays in charge.** It decides when to ask. To request a check, write
+  `consult the advisor before you continue`.
+- **Turning it on keeps your cache**, unlike `/model`. But the advisor reads the **whole conversation at full
+  price** every time, so it costs more late in a long session.
+- **It's for long tasks with real decisions.** On a short one there's nothing to advise on. If every step is hard,
+  switch the main model instead.
+- **On some plans Fable is paid from usage credits**, as an advisor too.
+
+:::note
+From [Chase AI's video](https://www.youtube.com/watch?v=3IYk1E0kQLI&t=513s), checked against the
+[official docs](https://code.claude.com/docs/en/advisor) for **v2.1.346** (December 2026). It doesn't work on
+Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry.
+:::
+
 ## Session chaining
 
 A big project does not have to be one session. Split it along the natural seams and hand off between

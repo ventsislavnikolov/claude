@@ -43,6 +43,15 @@ Skills that come from a plugin are invoked with a prefix — the plugin name, a 
 /mattpocock-skills:tdd
 ```
 
+An MCP server can bring its own skills too (beta, v2.1.331 or newer). Those are named after the server, for
+example `/docs:pdf`, and appear when you type `/`.
+
+:::warning[Skills from an MCP server can change]
+The server can change a skill at any time, and a skill can tell Claude to run code. Connect only servers you
+trust. To block a server's skills but keep its tools, add `Skill(mcp__docs__*)` to `deny`. In place of
+`docs`, put whatever comes before the `:` in the skill's command, such as `claude_ai_Docs` for a connector. [Official docs](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers).
+:::
+
 ## Where they live
 
 | Location | Scope | When to use it |

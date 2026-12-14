@@ -18,5 +18,6 @@ export default defineMeta({
     "code-to-pr",
     "hands-off-sessions",
     "home-repo",
+    "artifacts",
   ],
 });
