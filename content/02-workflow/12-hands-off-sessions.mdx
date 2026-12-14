@@ -1,0 +1,223 @@
+---
+title: Letting Claude work alone
+description: What has to be in place before you walk away from a session — auto mode, deny rules, the sandbox, cloud sessions, checks that send Claude back, and the old advice you can drop.
+sidebar:
+  label: Letting Claude work alone
+  icon: footprints
+---
+
+A year ago you sat next to a session: correcting it, approving commands, checking each change. Current
+models can work for hours without that. But every job you stop doing has to be picked up by something
+else:
+
+| You used to | Now it's handled by |
+| --- | --- |
+| Steer it | The model |
+| Approve every command | Auto mode |
+| Say no | Deny rules, the sandbox, the cloud environment |
+| Check that it's done | Tests, hooks, CI |
+| Start every session | Claude, in a project |
+
+This comes from [a talk by Lydia Hallie](https://www.youtube.com/watch?v=vlfCjWuv4es), who works on Claude
+Code at Anthropic (November 2026).
+
+:::note
+Checked against the official docs for Claude Code **v2.1.346** (December 2026). Where the docs are stricter
+than the talk, this page follows the docs.
+:::
+
+## Old advice you can drop
+
+| Drop this | Because |
+| --- | --- |
+| `IMPORTANT`, `NEVER`, and capitals in `CLAUDE.md` | Plain wording is enough, and emphasis makes Claude over-apply the rule. If it can't have exceptions, use a deny rule or a hook |
+| "Think hard", "be thorough" | `/effort` controls that. [`ultrathink`](/workflow/tips#ultrathink) still works for a single message |
+| "Keep going until it's done" | Claude does that anyway. Give it a check to pass instead |
+| Your stack and folder layout in `CLAUDE.md` | Claude reads the repo |
+
+Keep what the code can't tell it, such as "`src/legacy` still serves our mobile apps".
+
+To find the outdated lines in your own setup:
+
+```text
+/doctor prompt-audit
+```
+
+It checks `CLAUDE.md`, your rules, skills, and subagents, then proposes edits. Nothing changes until you
+say so.
+
+## Stop approving: auto mode
+
+In auto mode a separate classifier checks each action before it runs. It lets routine work through and
+blocks risky things: production deploys, force pushes, sending data outside. It's the default in the
+terminal and VS Code.
+
+It trusts only your folder and the repo's own remotes. If it keeps blocking something normal for you, such
+as a staging deploy, describe it in plain English in `~/.claude/settings.json`:
+
+```json
+{
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Source control: github.com/acme and all repos under it"
+    ],
+    "allow": [
+      "$defaults",
+      "Deploying to staging is allowed"
+    ]
+  }
+}
+```
+
+`/auto-mode-setup` can draft this for you.
+
+:::warning[Keep "$defaults" in every list]
+Without it, your entries can replace the built-in rules instead of adding to them. `autoMode` is also ignored in
+a project's settings, so it has to be in your user settings.
+:::
+
+## Say no: can I take it back?
+
+Auto mode is good, not perfect. In an Anthropic test from August 2026, people caught 14% of clearly dangerous
+commands and auto mode blocked 89% ([5\:35](https://www.youtube.com/watch?v=vlfCjWuv4es&t=335s)). That still
+leaves about one in ten.
+
+So for each thing that could go wrong, ask: **if Claude gets this wrong once, can I take it back?**
+
+- **Yes** — code, tests, docs, anything git can revert. Leave it to the model.
+- **No** — it deletes something for good, exposes a secret, or sends something outside. Make it a deny rule.
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(~/.ssh/**)",
+      "Bash(git reset --hard *)"
+    ]
+  }
+}
+```
+
+Deny rules are checked before auto mode and hold in every mode, even `bypassPermissions`. Put them in
+`.claude/settings.json` and commit it, and the whole team gets them.
+
+## Limit what a command can reach: the sandbox
+
+A deny rule sees the command, not what happens inside it. `npm test` looks harmless, but it also runs your
+dependencies' code, and one bad package can open `.env` by itself.
+
+The sandbox closes that gap. Turn it on with `/sandbox`, and the operating system limits which files shell
+commands can write and which hosts they can reach. Your `Read` deny rules then apply to everything
+the command starts.
+
+Three things to know:
+
+- **Turn on strict mode** in the **Overrides** tab of `/sandbox`. Without it, auto mode can rerun a blocked
+  command outside the sandbox without asking you.
+- **It can still read most of your files.** Add deny rules for the ones that matter, like `~/.ssh`.
+- **It covers shell commands only.** Claude's own file tools, hooks, and local MCP servers run outside it.
+
+## Or run it somewhere else: the cloud
+
+A [cloud session](/workflow/code-to-pr#start-before-youve-read-the-bug) gets its own machine with a fresh copy of the repo. Your `.env` and SSH keys
+aren't there, and it keeps running with your laptop closed. Before a long run, set up its environment at
+[claude.ai/code](https://claude.ai/code):
+
+- **Network access** — package registries and GitHub work by default. Add any other domains it needs.
+- **Network secrets** — for API keys. The key is added to the request after it leaves the machine, so Claude
+  never sees it.
+- **Setup script** — whatever has to be installed before work starts.
+
+The machine is disposable, but what leaves it isn't. A push or a message is still real.
+
+## Check that it's done
+
+The same prompt can end several reasonable ways. "Move auth to the new API" might leave the old API in place,
+cover only new logins, or log everyone out. So say what done means:
+
+```text
+Move auth over to the new API.
+It's done when the auth tests pass and nobody gets logged out.
+Split it into tasks, each with its own test.
+Show me the test output.
+```
+
+The last line matters: you weren't there, so the output is your evidence.
+
+A prompt is still only a request. For checks that must run every time, use hooks:
+
+| When | Hook | Good for |
+| --- | --- | --- |
+| After every edit | `PostToolUse` | The linter |
+| When a task is marked complete | `TaskCompleted` | Tests for what changed |
+| When Claude wants to finish | `Stop` | The whole test suite |
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "npm test 1>&2 || exit 2" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+:::warning[Exit with 2, not 1]
+Most tools exit with `1` when they fail, and Claude Code treats that as "carry on". Only `2` sends Claude back to
+fix it. `1>&2` is there so Claude can read what failed.
+:::
+
+If a `Stop` hook blocks eight times in a row without Claude doing anything in between, Claude Code lets the
+session end. So still read the result.
+
+## Several at once
+
+Once one session works well alone, the limit is you: you start each one and review each PR.
+
+**CI comes first.** It runs the same checks on every PR, however that session was set up. Then decide how
+much you read by risk. The Claude Code team does it roughly like this:
+
+| Change | After Claude's review and green checks |
+| --- | --- |
+| Docs, copy | No person needed |
+| Ordinary product change | One reviewer |
+| Risky change | Two reviewers |
+
+**Then let Claude start the sessions.** In a [project](https://code.claude.com/docs/en/claude-projects) (public
+beta, at claude.ai/code) you talk to one coordinator. It splits the work into threads, starts them, and
+checks what comes back. You can set a model for each side: the talk suggests Fable to coordinate and Opus 5.5
+for the threads. It uses your plan faster than a single session.
+
+:::warning[Project threads skip your repo's rules]
+A normal cloud session with one repo uses the deny rules and hooks in `.claude/settings.json`. Cloud threads in a
+project **don't**. They read `CLAUDE.md`, but not the settings file. There, rely on CI, branch protection, and
+the environment's network limits.
+:::
+
+## Before you walk away
+
+Five questions from the [official best practices](https://code.claude.com/docs/en/best-practices#let-claude-run-without-you):
+
+1. Does it know what done looks like?
+2. Can it check its own work?
+3. What is it allowed to touch?
+4. What stops it, if it goes on too long?
+5. Where does the result go, and who approves it?
+
+To start, give Claude one task that's bigger than usual and watch where it gets stuck and needs you. That's
+the next thing to hand over.
+
+<CardGroup cols={2}>
+  <Card title="From code to PR" href="/workflow/code-to-pr" icon="git-pull-request">
+    What happens after the code is written.
+  </Card>
+  <Card title="Shortcuts and tricks" href="/workflow/shortcuts#permission-modes" icon="keyboard">
+    All the permission modes.
+  </Card>
+</CardGroup>

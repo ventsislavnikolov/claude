@@ -16,5 +16,6 @@ export default defineMeta({
     "cross-session-messaging",
     "matt-pocock-workflow",
     "code-to-pr",
+    "hands-off-sessions",
   ],
 });

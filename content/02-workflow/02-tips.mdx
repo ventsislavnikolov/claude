@@ -23,8 +23,9 @@ explain every time.
   <Step title="Clean it up">
     Remove everything Claude can work out from the code itself. Keep only what isn't obvious.
   </Step>
-  <Step title="Maintain it with `#`">
-    Every time you repeat an instruction, write it down with the `#` prefix.
+  <Step title="Maintain it as you go">
+    Every time you repeat an instruction, ask Claude to add it to `CLAUDE.md`. Now and then, run
+    `/doctor prompt-audit` to find lines that are out of date or were written for older models.
   </Step>
 </Steps>
 
@@ -34,12 +35,18 @@ explain every time.
 | --- | --- |
 | Build, test, and lint commands (`pnpm test`, not "run the tests") | A retelling of the folder structure |
 | Conventions that aren't visible in the code | Things the linter already checks |
-| Explicit prohibitions — "never touch `generated/`" | Long documentation — put it in a file and point at it |
+| What looks wrong but isn't — "`src/legacy` still serves our mobile apps" | Long documentation — put it in a file and point at it |
 | Project-specific traps | General programming advice |
 
 :::tip[Keep it short]
 `CLAUDE.md` enters the context in every session. A 400-line file costs tokens constantly and starts
 getting lost among everything else. Under a hundred lines is a good target.
+:::
+
+:::note[A rule with no exceptions doesn't belong here]
+Claude follows `CLAUDE.md` almost every time, not every time, and writing `IMPORTANT` doesn't change that.
+For "never read `.env`" or "never touch `generated/`", use a
+[deny rule](/workflow/hands-off-sessions#say-no-can-i-take-it-back).
 :::
 
 There are three levels, and all three are read:
@@ -120,8 +127,10 @@ Four habits in that spirit:
 
 ### ultrathink
 
-Typing `ultrathink` in a prompt raises the thinking budget before Claude answers. Worth it for
-architecture decisions, gnarly debugging, and large refactors — or when two normal attempts haven't
+Typing `ultrathink` in a prompt makes Claude think harder for that one message. For the whole session, use
+`/effort high`. "Think hard" and "be thorough" don't raise the level.
+
+`ultrathink` is worth it for architecture decisions, gnarly debugging, and large refactors — or when two normal attempts haven't
 landed. Not worth it for a one-line fix; you're paying for reasoning tokens either way.
 
 ## Managing context

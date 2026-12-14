@@ -65,7 +65,8 @@ continuing the same work but the context has grown heavy.
 | `/voice` | Dictate prompts instead of typing them. Hold `Space` to record; `/voice tap` switches to tap-to-record. Needs a Claude.ai account, and Bulgarian isn't a supported language. | `/voice` |
 | `/login` | Sign in or switch Anthropic accounts. | `/login` |
 | `/help` | Lists every available command with a one-line description. | `/help` |
-| `/checkup` | Audits and tunes your whole setup: removes unused skills/MCPs/plugins to save context, dedups and splits `CLAUDE.md` into nested files + skills, turns off slow hooks, updates Claude Code, and pre-approves frequently denied read-only commands. Confirms every change first. | `/checkup` |
+| `/checkup` | Audits and tunes your whole setup: removes unused skills/MCPs/plugins to save context, dedups and splits `CLAUDE.md` into nested files + skills, turns off slow hooks, updates Claude Code, and pre-approves frequently denied read-only commands. Confirms every change first. `/doctor` is the same command. | `/checkup` |
+| `/doctor prompt-audit` | Finds instructions in `CLAUDE.md`, rules, skills, and subagents that are out of date, contradict each other, or were written for older models. Proposes edits; changes nothing until you agree. | `/doctor prompt-audit .claude/skills` |
 
 :::note[/checkup needs a recent version]
 Announced by Boris Cherny (August 2026). Not present in older builds — if it's missing, run
@@ -80,6 +81,7 @@ Announced by Boris Cherny (August 2026). Not present in older builds — if it's
 | `/hooks` | Configures hooks — commands that run automatically before or after certain events. | `/hooks` |
 | `/mcp` | Manages MCP servers: connection status, available tools, OAuth authentication. | `/mcp` |
 | `/permissions` | Review and edit the permission rules — what's allowed, what asks, and what's denied. | `/permissions` |
+| `/sandbox` | Limits which files shell commands can write and which hosts they can reach, enforced by the operating system. See [Letting Claude work alone](/workflow/hands-off-sessions#limit-what-a-command-can-reach-the-sandbox). | `/sandbox` |
 | `/code-review` | Looks for bugs in your branch, or in a PR, branch, or path you name. `--fix` applies the findings, `--comment` posts them on the PR. `/review` is the same command. | `/code-review high 271` |
 | `/verify` | Builds and runs the app to confirm a change works, instead of relying on tests. | `/verify` |
 | `/ship` | Opens the PR if there isn't one, reviews it, then fixes failing checks and answers comments. You merge. See [From code to PR](/workflow/code-to-pr). | `/ship` |
