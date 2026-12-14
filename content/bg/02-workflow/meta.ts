@@ -15,5 +15,6 @@ export default defineMeta({
     "prompting-fable-5",
     "cross-session-messaging",
     "matt-pocock-workflow",
+    "code-to-pr",
   ],
 });
