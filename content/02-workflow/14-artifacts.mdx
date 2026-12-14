@@ -1,0 +1,146 @@
+---
+title: Artifacts
+description: Turning what a Claude Code session finds into a web page — what to ask for, how to update and share it, live data, templates, and installing one as a desktop app.
+sidebar:
+  label: Artifacts
+  icon: app-window
+---
+
+An **artifact** is a web page Claude publishes from your session to a private link on claude.ai. Use one when
+the answer is easier to look at than to read in the terminal: a diff with notes, a chart, four layouts side by
+side.
+
+It's a single page with no server behind it. If you need logins or several pages, build a normal app.
+
+The idea for this page came from [Chase AI's video](https://www.youtube.com/watch?v=3IYk1E0kQLI) (November
+2026). The details are from the [official docs](https://code.claude.com/docs/en/artifacts).
+
+## What to ask for
+
+| You want to | Prompt |
+| --- | --- |
+| Explain a PR to a reviewer | `Make an artifact that walks through this PR, with notes next to the diff` |
+| Choose between options | `Make an artifact with four different layouts for the settings page and one tradeoff under each` |
+| Find the right values | `Build an artifact with sliders for the animation's duration and delay` |
+| Follow a long task | `Turn this migration plan into a checklist artifact and tick items off as you finish them` |
+
+### Bring your decision back
+
+The page can also be where you decide. Ask for a button that turns your choices into a prompt, then paste that
+into the session:
+
+```text
+Make an artifact with each open issue as a card I can drag between
+Now, Next, Later, and Cut. Add a "Copy as prompt" button that gives me
+the final order to paste back here.
+```
+
+## Open, update, find
+
+| To | Do this |
+| --- | --- |
+| Open this session's latest artifact again | `Ctrl+]` |
+| Change it | Ask. Claude republishes to the **same link** |
+| Change it from another session | Give Claude the link, or attach the artifact from `/artifacts` |
+| See all of yours, and those shared with you | `/artifacts` |
+| Stop the browser from opening by itself | Set `CLAUDE_CODE_ARTIFACT_AUTO_OPEN=0` |
+
+To make pages look like your product, put your colors, fonts, and spacing in `CLAUDE.md` or a theme file.
+Claude uses them before its own choices.
+
+## Share it
+
+A new artifact is private. The **Share** button on the page changes that: a public link on any paid plan, or
+people in your organization on Team and Enterprise, where an Owner has to allow public links.
+
+To change the page from a comment, tick **Send to Claude** when you write it. Your session gets the comment and can
+reply. Other editors can do the same, but Claude answers in their thread only after you send it a comment there
+too.
+
+## Show live data
+
+A normal artifact shows what the session knew when it was published. To load fresh data on every visit, name a
+**claude.ai connector**:
+
+```text
+Build a dashboard artifact of our open pull requests that loads the
+live list through my GitHub connector.
+```
+
+- **MCP servers from `.mcp.json` don't work on the page.** Claude can use them while building it, but the
+  published page can't.
+- **By default, each visitor uses their own connectors**, so two people can see different data. Someone without
+  the connector, or who opens a public link from outside your organization, sees an empty section. Ask Claude for a
+  message there.
+
+:::warning[Live sharing shows your data]
+Dashboards have a **live sharing** option that loads the data through **your** account. People then see your
+results even if they have no access to the source. Check what the page shows before you turn it on.
+:::
+
+## Start from a template
+
+Templates have their own editor, so you can change things by hand too.
+
+| For | Command or prompt |
+| --- | --- |
+| Screens, flows, landing pages | `/design a settings screen for a banking app` |
+| A presentation | `/slides a quarterly review of the platform team` |
+| A shared whiteboard (beta) | `/whiteboard a service map of the checkout flow` |
+| A spreadsheet (beta) | `Make a shared sheet to track these tasks` |
+| A document for other people | `Write this plan up as a doc for the team` |
+
+Sheets has formulas and charts, but no macros, and it can't pull live data. Work that has to stay in Excel should
+stay there.
+
+If a command is missing, run `claude update` and check that you're signed in with `/login`. If it's still missing,
+your plan or organization may not have that template. An Owner can turn templates on.
+
+## Install one as a desktop app
+
+In the Claude Desktop app, open the artifact, then choose **Install as app** from its title menu or **Share**.
+It gets its own window and icon. It's still the same artifact, so a change to the artifact changes the app, and
+you need to be online and signed in.
+
+This is in beta and works on macOS, Windows, and Linux. Artifacts made from a template can't be installed.
+
+:::warning[Think before you allow full access]
+An app can ask for **full access to this computer**. With it, the app can run programs and read, change, or delete
+your files without asking each time, until the app is updated. Allow it only if you trust everyone who wrote the
+app. Anthropic doesn't review apps before you install them.
+:::
+
+## Good to know
+
+<Accordion>
+  <AccordionItem title="Claude saved an HTML file instead of publishing" icon="file-code">
+    In the terminal and the desktop app, artifacts need a paid plan and a `/login` sign-in. An API key, Bedrock, Google Cloud, or Foundry won't work,
+    and `claude -p` has them off by default.
+  </AccordionItem>
+  <AccordionItem title="Images or data from your own server don't load" icon="shield">
+    The page can't call your API or load images from your server. Claude has to put the data inside the page or
+    use a connector.
+  </AccordionItem>
+  <AccordionItem title="Pages use more tokens than text" icon="coins">
+    Styling, scripts, and especially embedded images add up. Ask for SVG diagrams and a summary of large data, and
+    skip controls you won't use.
+  </AccordionItem>
+  <AccordionItem title="You don't want artifacts at all" icon="circle-off">
+    Turn off the **Artifacts** row in `/config`.
+  </AccordionItem>
+</Accordion>
+
+:::note
+Checked against the official docs for **v2.1.346** and the help center pages on
+[installing apps](https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app) and
+[Sheets](https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets) (December 2026).
+:::
+
+<CardGroup cols={2}>
+  <Card title="From code to PR" href="/workflow/code-to-pr" icon="git-pull-request">
+    Where an annotated diff helps the reviewer most.
+  </Card>
+  <Card title="Commands" href="/reference/commands" icon="terminal">
+    `/artifacts`, `/advisor`, and the rest.
+  </Card>
+</CardGroup>

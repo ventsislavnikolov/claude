@@ -1,0 +1,147 @@
+---
+title: Artifacts
+description: Как да превърнеш наученото в сесията в уеб страница — какво да поискаш, как да я обновяваш и споделяш, живи данни, шаблони и инсталиране като desktop приложение.
+sidebar:
+  label: Artifacts
+  icon: app-window
+---
+
+**Artifact** е уеб страница, която Claude публикува от сесията ти на личен линк в claude.ai. Ползвай го, когато
+отговорът се гледа по-лесно, отколкото се чете в терминала: diff с бележки, графика, четири варианта един до
+друг.
+
+Това е една страница без сървър зад нея. Ако ти трябва вход с парола или няколко страници, направи нормално
+приложение.
+
+Идеята за тази страница е от [видеото на Chase AI](https://www.youtube.com/watch?v=3IYk1E0kQLI) (ноември 2026).
+Подробностите са от [официалната документация](https://code.claude.com/docs/en/artifacts).
+
+## Какво да поискаш
+
+| Искаш да | Промпт |
+| --- | --- |
+| Обясниш PR на човека, който го преглежда | `Make an artifact that walks through this PR, with notes next to the diff` |
+| Избереш между варианти | `Make an artifact with four different layouts for the settings page and one tradeoff under each` |
+| Намериш точните стойности | `Build an artifact with sliders for the animation's duration and delay` |
+| Следиш дълга задача | `Turn this migration plan into a checklist artifact and tick items off as you finish them` |
+
+### Върни решението си в сесията
+
+Можеш и да решаваш направо на страницата. Поискай бутон, който превръща избора ти в промпт, и го постави обратно
+в сесията:
+
+```text
+Make an artifact with each open issue as a card I can drag between
+Now, Next, Later, and Cut. Add a "Copy as prompt" button that gives me
+the final order to paste back here.
+```
+
+## Отваряне, промяна, търсене
+
+| За да | Направи това |
+| --- | --- |
+| Отвориш пак последния artifact от сесията | `Ctrl+]` |
+| Го промениш | Поискай го. Claude публикува на **същия линк** |
+| Го промениш от друга сесия | Дай линка на Claude или го закачи от `/artifacts` |
+| Видиш всички твои и споделените с теб | `/artifacts` |
+| Спреш автоматичното отваряне на браузъра | Задай `CLAUDE_CODE_ARTIFACT_AUTO_OPEN=0` |
+
+За да приличат страниците на продукта ти, запиши цветовете, шрифтовете и разстоянията в `CLAUDE.md` или във файл
+с темата. Claude ги предпочита пред собствения си избор.
+
+## Споделяне
+
+Новият artifact е личен. Това се променя от бутона **Share** на страницата: публичен линк при всеки платен план
+или хора от организацията ти при Team и Enterprise, където публичните линкове трябва да са разрешени от Owner.
+
+За да промениш страницата с коментар, сложи отметка **Send to Claude**, докато го пишеш. Той стига до сесията ти и
+Claude може да отговори. Другите редактори също могат, но Claude отговаря в тяхната нишка едва след като и ти му
+пратиш коментар там.
+
+## Живи данни
+
+Обикновеният artifact показва каквото сесията е знаела при публикуването. За да зарежда нови данни при всяко
+отваряне, посочи **claude.ai connector**:
+
+```text
+Build a dashboard artifact of our open pull requests that loads the
+live list through my GitHub connector.
+```
+
+- **MCP сървърите от `.mcp.json` не работят на страницата.** Claude може да ги ползва, докато я прави, но
+  публикуваната страница не може.
+- **По подразбиране всеки посетител ползва собствените си connectors**, така че двама души може да видят различни
+  данни. Който няма нужния connector или отваря публичен линк извън организацията ти, вижда празна секция. Поискай
+  от Claude да сложи там съобщение.
+
+:::warning[Live sharing показва твоите данни]
+Таблата имат опция **live sharing**, която зарежда данните през **твоя** акаунт. Тогава хората виждат твоите
+резултати, дори да нямат достъп до източника. Провери какво показва страницата, преди да я включиш.
+:::
+
+## Започни от шаблон
+
+Шаблоните имат собствен редактор и можеш да променяш и на ръка.
+
+| За | Команда или промпт |
+| --- | --- |
+| Екрани, потоци, landing страници | `/design a settings screen for a banking app` |
+| Презентация | `/slides a quarterly review of the platform team` |
+| Обща бяла дъска (beta) | `/whiteboard a service map of the checkout flow` |
+| Таблица (beta) | `Make a shared sheet to track these tasks` |
+| Документ за други хора | `Write this plan up as a doc for the team` |
+
+Sheets има формули и графики, но няма макроси и не тегли живи данни. Ако файлът трябва да остане в Excel, остави
+го там.
+
+Ако някоя команда липсва, пусни `claude update` и провери дали си влязъл с `/login`. Ако пак я няма, възможно е
+планът или организацията ти да няма този шаблон. Шаблоните се включват от Owner.
+
+## Инсталирай го като приложение
+
+В Claude Desktop отвори artifact-а и избери **Install as app** от менюто на заглавието или от **Share**. Получава
+собствен прозорец и икона. Пак е същият artifact: промениш ли него, се променя и приложението, а за да го
+ползваш, трябва да си онлайн и да си влязъл в Claude Desktop.
+
+Функцията е в beta и работи на macOS, Windows и Linux. Направеното от шаблон не може да се инсталира.
+
+:::warning[Помисли, преди да дадеш пълен достъп]
+Приложението може да поиска **full access to this computer**. С него може да пуска програми и да чете, променя и
+трие файловете ти, без да пита всеки път, докато приложението не бъде обновено. Разреши го само ако вярваш на
+всички, които са го писали. Anthropic не проверява приложенията, преди да ги инсталираш.
+:::
+
+## Добре е да знаеш
+
+<Accordion>
+  <AccordionItem title="Claude записа HTML файл, вместо да публикува" icon="file-code">
+    В терминала и в desktop приложението ти трябват платен план и вход с `/login`. С API ключ, Bedrock, Google Cloud или Foundry не става, а при
+    `claude -p` artifacts са изключени по подразбиране.
+  </AccordionItem>
+  <AccordionItem title="Снимки или данни от твоя сървър не се зареждат" icon="shield">
+    Страницата не може да вика твоето API, нито да зарежда снимки от сървъра ти. Claude трябва да сложи данните в
+    самата страница или да ползва connector.
+  </AccordionItem>
+  <AccordionItem title="Страниците харчат повече токени от текста" icon="coins">
+    Стиловете, скриптовете и най-вече вградените снимки се натрупват. Искай SVG диаграми и обобщение на големите
+    данни и пропусни контролите, които няма да ползваш.
+  </AccordionItem>
+  <AccordionItem title="Изобщо не искаш artifacts" icon="circle-off">
+    Изключи реда **Artifacts** в `/config`.
+  </AccordionItem>
+</Accordion>
+
+:::note
+Проверено спрямо официалната документация за **v2.1.346** и страниците в помощния център за
+[инсталиране на приложения](https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app) и
+[Sheets](https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets) (декември 2026).
+:::
+
+<CardGroup cols={2}>
+  <Card title="От код до PR" href="/bg/workflow/code-to-pr" icon="git-pull-request">
+    Там diff с бележки помага най-много.
+  </Card>
+  <Card title="Команди" href="/bg/reference/commands" icon="terminal">
+    `/artifacts`, `/advisor` и останалите.
+  </Card>
+</CardGroup>
