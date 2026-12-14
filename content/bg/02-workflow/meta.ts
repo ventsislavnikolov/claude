@@ -12,5 +12,8 @@ export default defineMeta({
     "browser-automation",
     "context-and-cost",
     "superpowers",
+    "prompting-fable-5",
+    "cross-session-messaging",
+    "matt-pocock-workflow",
   ],
 });
