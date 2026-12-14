@@ -18,7 +18,7 @@ export default defineConfig({
   },
 
   deployment: {
-    site: "https://claude-library-sable.vercel.app",
+    site: "https://claude.ventsislavnikolov.com",
   },
 
   theme: {
