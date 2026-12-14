@@ -19,8 +19,8 @@ You rarely need the whole route. A change that fits in one session is just `/gri
 
 :::note
 Checked against plugin **v1.3.1** and Matt's
-[v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ) (October 2026). Timestamps below
-point into that video.
+[v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ) (October 2026). Timestamps below point
+into that video unless a section says otherwise.
 :::
 
 ## Set it up
@@ -172,6 +172,164 @@ check script that nothing runs, bloated `CLAUDE.md` instructions, commands that 
 | You need facts from docs first | `research` — runs in the background and saves a cited file | `/grill-with-docs` |
 | A step only you can do, like creating credentials | `wizard` — generates a script that walks you through it | Back to the flow |
 | Claude's last message made no sense | `/wait-what` | Carry on |
+
+## prototype: when you need to see it first
+
+A prototype is throwaway code that answers one question. Simple things, like which buttons a dialog
+has, are quicker to settle by talking. Ask for a prototype when you catch yourself thinking *"I'd have
+to see it"*. Matt's argument: when the result isn't what you wanted, the discussion usually stayed too
+abstract, and a longer spec wouldn't have helped
+([8\:28](https://www.youtube.com/watch?v=n0VhIVtviC0&t=508s)).
+
+Details follow v1.3.1; timestamps point into his
+[prototype video](https://www.youtube.com/watch?v=n0VhIVtviC0) (July 2026).
+
+| Your question | What you get |
+| --- | --- |
+| **How should it look?** | Clearly different versions (three by default), on an existing page where possible, with a bar at the bottom to switch between them |
+| **Does this logic hold up?** | One HTML file with buttons and guided scenarios. Anyone can open it, including people who don't code |
+
+```text
+/mattpocock-skills:prototype three ways to search old diagrams
+```
+
+How to get the most out of it:
+
+1. **Mix, don't just pick.** The useful answer is rarely "B". It's *"the search box from A with the
+   layout of C"*, and Claude builds that as the next version
+   ([6\:15](https://www.youtube.com/watch?v=n0VhIVtviC0&t=375s)).
+2. **Judge it on the real page.** Every design looks fine on an empty one.
+3. **Keep it to one question.** If you're still at it the next day, the question was too big. Matt's
+   search bar used about 100k tokens, so he ran `/compact` before giving feedback.
+4. **Build the real thing separately.** The winner gets rewritten properly, with tests and error
+   handling. The prototype stays on a `prototype/<name>` branch, linked from the issue, so whoever
+   implements it can look at working code and not only a description.
+
+In the middle of planning, prototype in a separate session so it doesn't fill up the one you're
+planning in: `/handoff` out, build the prototype, then `/handoff` the answer back.
+
+If you already know what to build, skip this and go to `/implement`.
+
+## /wayfinder: when the plan won't fit in one session
+
+Use it when you know roughly where you want to end up but can't see the steps yet. It takes the place
+of `/grill-with-docs` in the main flow and spreads the planning over many sessions. If you could
+settle the plan in one sitting, skip it: grilling is quicker.
+
+Details follow v1.3.1; timestamps point into Matt's
+[wayfinder video](https://www.youtube.com/watch?v=F3lL98Pj90o) (July 2026).
+
+<Steps>
+  <Step title="Draw the map">
+    ```text
+    /wayfinder add an icon picker and search to the diagram editor
+    ```
+
+    Claude first asks what "done" looks like, usually a spec you can build from. Then it creates a
+    **map** issue in your tracker, with a ticket for each decision it can already see. Anything still
+    too vague to ask about is listed on the map as fog. The session ends there
+    ([5\:39](https://www.youtube.com/watch?v=F3lL98Pj90o&t=339s)).
+  </Step>
+  <Step title="Settle one ticket per session">
+    ```text
+    /wayfinder <map URL>
+    /wayfinder <map URL> <ticket>
+    ```
+
+    Start a fresh session each time. Without a ticket, Claude takes the next one that's open, unblocked,
+    and not already claimed, and claims it so parallel sessions don't collide. The answer is saved
+    on the ticket, with a one-line summary on the map, and often opens up new tickets.
+  </Step>
+  <Step title="Turn the map into a spec">
+    ```text
+    /to-spec <map URL>
+    ```
+
+    Once nothing is left to decide, carry on with `/to-tickets` as usual. Don't go straight from a big
+    map to `/implement`: the spec is what pulls all the decisions together
+    ([9\:44](https://www.youtube.com/watch?v=F3lL98Pj90o&t=584s)).
+  </Step>
+</Steps>
+
+A ticket is one of four types ([7\:40](https://www.youtube.com/watch?v=F3lL98Pj90o&t=460s)):
+
+| Type | What happens | Needs you? |
+| --- | --- | --- |
+| Research | A subagent looks something up. Starts by itself when the map is drawn. | No |
+| Prototype | You get something rough to react to | Yes |
+| Grilling | You talk a decision through | Yes |
+| Task | Something has to be done before you can decide, like signing up for a service | Sometimes |
+
+Three things that are easy to get wrong:
+
+- **These are not build tickets.** Each wayfinder ticket settles a decision or unblocks one. The ones
+  you implement come later, from `/to-tickets`.
+- **Don't skip the prototypes.** They are what keeps this much planning from turning into waterfall,
+  because you react to something real before the plan is final.
+- **The spec is temporary.** Matt closes its issue once the work is built and rarely opens it again.
+  From then on, the code is the reference.
+
+It isn't only for code: Matt also used it to plan a garden office.
+
+## Helpers worth knowing
+
+These come from Matt's earlier [v1.2 video](https://www.youtube.com/watch?v=gaDdrDdczO4) (August
+2026), and the timestamps in this section point there. Where a skill has changed since, the text
+follows v1.3.1.
+
+### Answering a grilling round
+
+Reply by number and only spell out what you'd change: *"Q1 yes, Q2 yes, Q3 no, keep it per user."*
+That also makes rounds easy to dictate. A question that depends on another one waits for a later
+round, so you never answer something an earlier answer would have settled
+([4\:01](https://www.youtube.com/watch?v=gaDdrDdczO4&t=241s)).
+
+If rounds are too much at once, add this line to `~/.claude/CLAUDE.md`:
+
+```text
+When grilling, ask one question at a time.
+```
+
+### /wait-what: when a reply is unreadable
+
+Type it right after the confusing message. Claude explains it again with more context, in simple
+sentences, using the words from your `GLOSSARY.md`
+([2\:32](https://www.youtube.com/watch?v=gaDdrDdczO4&t=152s)). Matt's point is that asking for simple
+language only goes so far. What really helps is Claude using *your* terms, and `/grill-with-docs`
+builds that glossary.
+
+### wizard: for the steps only you can do
+
+You get a bash script that opens the right page, tells you what to click, and asks for each value. It
+saves them where they're needed: `.env` for local use, GitHub Actions secrets or variables for CI
+([7\:27](https://www.youtube.com/watch?v=gaDdrDdczO4&t=447s)). Run it in your own terminal: it's a
+plain script, so the keys you paste don't pass through Claude.
+
+Delete the script afterwards, unless others will need the same setup.
+
+### /to-questionnaire: when the answer is someone else's
+
+Use it when a grilling session asks things only a colleague or client can answer. It asks you who the
+questions are for and what you need back, then writes a Markdown file to send them or go through
+together ([8\:58](https://www.youtube.com/watch?v=gaDdrDdczO4&t=538s)). Bring the answers back into
+the session.
+
+### writing-for-agents: for CLAUDE.md and skills
+
+It loads when Claude edits a skill, `CLAUDE.md`, or `AGENTS.md`. You can also call it yourself to slim
+down a `CLAUDE.md` that has grown too long
+([6\:27](https://www.youtube.com/watch?v=gaDdrDdczO4&t=387s)):
+
+```text
+/mattpocock-skills:writing-for-agents trim CLAUDE.md, move extras into skills
+```
+
+### Where to read more
+
+[aihero.dev/skills](https://www.aihero.dev/skills) documents every skill, with common questions. The
+[AI coding dictionary](https://www.aihero.dev/ai-coding-dictionary) explains the terms they use, such
+as *ticket* and *smart zone*. The skills also work in Codex; the
+[README](https://github.com/mattpocock/skills#installation-30-second-setup) has the install commands.
 
 ## Between phases: continue, clear, or hand off?
 
