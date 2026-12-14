@@ -1,0 +1,378 @@
+---
+title: Matt Pocock workflow
+description: The mattpocock-skills plugin as one flow, from idea to merged PR — grill, spec, tickets, implement, review, retro — plus what v1.3 added and which skill to reach for when.
+sidebar:
+  label: Matt Pocock workflow
+  icon: route
+---
+
+**mattpocock-skills** is Matt Pocock's open-source plugin
+([mattpocock/skills](https://github.com/mattpocock/skills)): 27 small [skills](/reference/skills)
+that fit together into one route from idea to merged PR.
+
+```text
+/grill-with-docs → /to-spec → /to-tickets → /implement-spec → pr → /retro
+```
+
+You rarely need the whole route. A change that fits in one session is just `/grill-with-docs`, then
+`/implement`.
+
+:::note
+Checked against plugin **v1.3.1** and Matt's
+[v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ) (October 2026). Timestamps below point
+into that video unless a section says otherwise.
+:::
+
+## Set it up
+
+<Steps>
+  <Step title="Install the plugin, once">
+    ```bash
+    claude plugin install mattpocock-skills@claude-plugins-official
+    ```
+  </Step>
+  <Step title="Configure each repo, once">
+    Run `/setup-matt-pocock-skills` in the project. It asks where your issues live (GitHub, GitLab,
+    local files under `.scratch/`, or something you describe) and which triage labels you use, then
+    records the answers in `docs/agents/` and in your `CLAUDE.md` or `AGENTS.md`. The spec, ticket,
+    and review skills read them from there.
+  </Step>
+  <Step title="Lost? Ask">
+    `/ask-matt` is a router: describe your situation and it names the skill or flow that fits.
+  </Step>
+</Steps>
+
+## Who starts each skill
+
+| Kind | How it runs | Skills |
+| --- | --- | --- |
+| **You type it** | Never fires on its own | `ask-matt`, `setup-matt-pocock-skills`, `grill-with-docs`, `grill-me`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `retro`, `triage`, `wayfinder`, `improve-codebase-architecture`, `handoff`, `wait-what`, `to-questionnaire`, `teach` |
+| **Claude can reach for it** | Loads when the task fits, or when you type it | `grilling`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `prototype`, `research`, `domain-modeling`, `codebase-design`, `wizard`, `writing-for-agents` |
+
+So the steps of the flow are yours to trigger, and the discipline inside them (tests, review, PR
+shape) comes along by itself.
+
+:::warning[Two skills called code-review]
+Claude Code has its own `/code-review`, which hunts for bugs in a diff. Matt's checks the diff
+against your coding standards and the original spec. Use the full name to get his:
+`/mattpocock-skills:code-review`. The prefix works for every skill on this page.
+:::
+
+## The main flow
+
+<Steps>
+  <Step title="/grill-with-docs — settle the decisions">
+    Claude interviews you in rounds. Each round holds every question that can be answered now, each
+    with a recommended answer, so you can reply by number. It looks up facts itself and leaves the
+    decisions to you. Along the way it writes your project's vocabulary to `GLOSSARY.md` and
+    hard-to-reverse decisions to `docs/adr/`.
+
+    Outside a repo, use `/grill-me`: the same interview, nothing saved.
+  </Step>
+  <Step title="prototype — only if talking can't settle it">
+    Some questions need something to click. For logic you get a single HTML file; for UI, several
+    different designs on one route. The answer goes into the real code; the
+    prototype stays on its own branch, out of `main`.
+  </Step>
+  <Step title="/to-spec — write down the destination">
+    Turns the conversation into a spec and publishes it to your issue tracker. There's no second
+    interview; it only checks with you where the feature will be tested.
+  </Step>
+  <Step title="/to-tickets — break it up">
+    Splits the spec into tickets. By default each one is a thin slice through every layer, fits in one
+    fresh context window, and lists the tickets that block it. Wide mechanical refactors are split into
+    safe stages instead. You approve the split before it's published.
+  </Step>
+  <Step title="/implement or /implement-spec — build it">
+    Both build test-first with `tdd` (`/implement` does so where it can) and finish with `code-review`.
+    The next section covers which to pick.
+  </Step>
+  <Step title="pr — make it easy to review">
+    Claude uses this whenever it writes a PR description. You don't call it.
+  </Step>
+  <Step title="/retro — improve the setup">
+    Looks back at the session and suggests what would make the next one go better.
+  </Step>
+</Steps>
+
+Stay in **one session from grilling through `/to-tickets`**, without `/clear` or `/compact`, so the
+spec and tickets are written from the actual conversation and not a summary of it. The exception: if
+you get close to 150k tokens first, `/compact` at the end of the current phase and carry on. After
+`/to-tickets`, every ticket starts fresh.
+
+## Three ways to work through tickets
+
+From the video ([0\:26](https://www.youtube.com/watch?v=BsJGo1wFTvQ&t=26s)):
+
+| Way | Who runs the loop | Pick it when |
+| --- | --- | --- |
+| `/implement` per ticket | You: implement, `/clear`, next ticket | There are two or three tickets, or you want to check each one |
+| `/implement-spec` | An agent, with a subagent per ticket | You want to step away and come back to the whole spec built |
+| Your own script | A script that runs `/implement` on each ticket | You do this often enough to justify building and tuning the script |
+
+Matt's order of preference is worth knowing: he rates the script **above** `/implement-spec`,
+because it's cheaper and behaves the same way every time. The plugin doesn't ship one, so
+`/implement-spec` is the practical way to start working away from the keyboard.
+
+What `/implement-spec` does with a spec:
+
+1. Reads the tickets as a graph and finds the ones nothing is blocking.
+2. Creates one **integration branch** for the whole spec.
+3. Starts a subagent per unblocked ticket, in parallel, each in its own worktree.
+4. Merges each finished ticket, then starts whatever that unblocked.
+5. Runs `code-review` over the full branch, fixes the findings, and removes the worktrees.
+
+You get one branch at the end. It opens a PR only if your tracker closes issues through PRs or you
+ask for one.
+
+## pr: what a good description contains
+
+The template has three parts ([4\:54](https://www.youtube.com/watch?v=BsJGo1wFTvQ&t=294s)):
+
+- **Summary** — the smallest picture that explains the change: pseudocode, a call tree, a file tree,
+  or a diff sketch.
+- **Evidence** — before and after: a screenshot, or a test that failed and now passes. Being asked
+  for proof often makes the agent run the check it would otherwise have skipped.
+- **Merge Danger** — a **two-way door** is easy to revert; a **one-way door** isn't, such as deleting
+  data. **Blast radius** says how much could break.
+
+Read Merge Danger first. A two-way door with a small blast radius needs a light review; save your
+attention for the rest.
+
+## /retro: fix the environment, not the code
+
+Agents work around problems without mentioning them. `/retro` reads the session and lists what got
+in the way, most serious first: files that were hard to find, mistakes a linter could have caught, a
+check script that nothing runs, bloated `CLAUDE.md` instructions, commands that waste tokens
+([9\:37](https://www.youtube.com/watch?v=BsJGo1wFTvQ&t=577s)).
+
+```text
+/retro
+/retro look at my last 5 sessions in this repo
+```
+
+- **Run it before `/clear`.** It defaults to the current session; after clearing, you have to point it
+  at the old one.
+- **Start with sessions that went wrong**, then sample others when you have a spare moment.
+- **Don't automate it.** Matt is firm on this: left alone, it keeps finding false positives and
+  "fixing" them until the repo drifts somewhere odd. In his own demo, the top finding was one he
+  chose to ignore.
+- **Prefer a check to a rule.** If a linter, hook, or CI job can catch the mistake, add that. Keep
+  `CODING_STANDARDS.md` for judgement calls.
+
+## Starting from somewhere else
+
+| Situation | Start with | Then |
+| --- | --- | --- |
+| Something is broken and the cause isn't obvious | `diagnosing-bugs` — it won't theorize until one command reproduces the bug | `/retro` in the same session |
+| Issues other people filed are piling up | `/triage` | `/implement` the ones marked `ready-for-agent` |
+| The project is too big and vague for one session | `/wayfinder` — maps the open decisions as tickets and settles them one at a time | `/to-spec` |
+| The code is getting hard to change | `/improve-codebase-architecture` — a visual report of candidates | `/grill-with-docs` on the one you pick |
+| Someone else has the answer | `/to-questionnaire` | `/grill-with-docs` with their reply |
+| You need facts from docs first | `research` — runs in the background and saves a cited file | `/grill-with-docs` |
+| A step only you can do, like creating credentials | `wizard` — generates a script that walks you through it | Back to the flow |
+| Claude's last message made no sense | `/wait-what` | Carry on |
+
+## prototype: when you need to see it first
+
+A prototype is throwaway code that answers one question. Simple things, like which buttons a dialog
+has, are quicker to settle by talking. Ask for a prototype when you catch yourself thinking *"I'd have
+to see it"*. Matt's argument: when the result isn't what you wanted, the discussion usually stayed too
+abstract, and a longer spec wouldn't have helped
+([8\:28](https://www.youtube.com/watch?v=n0VhIVtviC0&t=508s)).
+
+Details follow v1.3.1; timestamps point into his
+[prototype video](https://www.youtube.com/watch?v=n0VhIVtviC0) (July 2026).
+
+| Your question | What you get |
+| --- | --- |
+| **How should it look?** | Clearly different versions (three by default), on an existing page where possible, with a bar at the bottom to switch between them |
+| **Does this logic hold up?** | One HTML file with buttons and guided scenarios. Anyone can open it, including people who don't code |
+
+```text
+/mattpocock-skills:prototype three ways to search old diagrams
+```
+
+How to get the most out of it:
+
+1. **Mix, don't just pick.** The useful answer is rarely "B". It's *"the search box from A with the
+   layout of C"*, and Claude builds that as the next version
+   ([6\:15](https://www.youtube.com/watch?v=n0VhIVtviC0&t=375s)).
+2. **Judge it on the real page.** Every design looks fine on an empty one.
+3. **Keep it to one question.** If you're still at it the next day, the question was too big. Matt's
+   search bar used about 100k tokens, so he ran `/compact` before giving feedback.
+4. **Build the real thing separately.** The winner gets rewritten properly, with tests and error
+   handling. The prototype stays on a `prototype/<name>` branch, linked from the issue, so whoever
+   implements it can look at working code and not only a description.
+
+In the middle of planning, prototype in a separate session so it doesn't fill up the one you're
+planning in: `/handoff` out, build the prototype, then `/handoff` the answer back.
+
+If you already know what to build, skip this and go to `/implement`.
+
+## /wayfinder: when the plan won't fit in one session
+
+Use it when you know roughly where you want to end up but can't see the steps yet. It takes the place
+of `/grill-with-docs` in the main flow and spreads the planning over many sessions. If you could
+settle the plan in one sitting, skip it: grilling is quicker.
+
+Details follow v1.3.1; timestamps point into Matt's
+[wayfinder video](https://www.youtube.com/watch?v=F3lL98Pj90o) (July 2026).
+
+<Steps>
+  <Step title="Draw the map">
+    ```text
+    /wayfinder add an icon picker and search to the diagram editor
+    ```
+
+    Claude first asks what "done" looks like, usually a spec you can build from. Then it creates a
+    **map** issue in your tracker, with a ticket for each decision it can already see. Anything still
+    too vague to ask about is listed on the map as fog. The session ends there
+    ([5\:39](https://www.youtube.com/watch?v=F3lL98Pj90o&t=339s)).
+  </Step>
+  <Step title="Settle one ticket per session">
+    ```text
+    /wayfinder <map URL>
+    /wayfinder <map URL> <ticket>
+    ```
+
+    Start a fresh session each time. Without a ticket, Claude takes the next one that's open, unblocked,
+    and not already claimed, and claims it so parallel sessions don't collide. The answer is saved
+    on the ticket, with a one-line summary on the map, and often opens up new tickets.
+  </Step>
+  <Step title="Turn the map into a spec">
+    ```text
+    /to-spec <map URL>
+    ```
+
+    Once nothing is left to decide, carry on with `/to-tickets` as usual. Don't go straight from a big
+    map to `/implement`: the spec is what pulls all the decisions together
+    ([9\:44](https://www.youtube.com/watch?v=F3lL98Pj90o&t=584s)).
+  </Step>
+</Steps>
+
+A ticket is one of four types ([7\:40](https://www.youtube.com/watch?v=F3lL98Pj90o&t=460s)):
+
+| Type | What happens | Needs you? |
+| --- | --- | --- |
+| Research | A subagent looks something up. Starts by itself when the map is drawn. | No |
+| Prototype | You get something rough to react to | Yes |
+| Grilling | You talk a decision through | Yes |
+| Task | Something has to be done before you can decide, like signing up for a service | Sometimes |
+
+Three things that are easy to get wrong:
+
+- **These are not build tickets.** Each wayfinder ticket settles a decision or unblocks one. The ones
+  you implement come later, from `/to-tickets`.
+- **Don't skip the prototypes.** They are what keeps this much planning from turning into waterfall,
+  because you react to something real before the plan is final.
+- **The spec is temporary.** Matt closes its issue once the work is built and rarely opens it again.
+  From then on, the code is the reference.
+
+It isn't only for code: Matt also used it to plan a garden office.
+
+## Helpers worth knowing
+
+These come from Matt's earlier [v1.2 video](https://www.youtube.com/watch?v=gaDdrDdczO4) (August
+2026), and the timestamps in this section point there. Where a skill has changed since, the text
+follows v1.3.1.
+
+### Answering a grilling round
+
+Reply by number and only spell out what you'd change: *"Q1 yes, Q2 yes, Q3 no, keep it per user."*
+That also makes rounds easy to dictate. A question that depends on another one waits for a later
+round, so you never answer something an earlier answer would have settled
+([4\:01](https://www.youtube.com/watch?v=gaDdrDdczO4&t=241s)).
+
+If rounds are too much at once, add this line to `~/.claude/CLAUDE.md`:
+
+```text
+When grilling, ask one question at a time.
+```
+
+### /wait-what: when a reply is unreadable
+
+Type it right after the confusing message. Claude explains it again with more context, in simple
+sentences, using the words from your `GLOSSARY.md`
+([2\:32](https://www.youtube.com/watch?v=gaDdrDdczO4&t=152s)). Matt's point is that asking for simple
+language only goes so far. What really helps is Claude using *your* terms, and `/grill-with-docs`
+builds that glossary.
+
+### wizard: for the steps only you can do
+
+You get a bash script that opens the right page, tells you what to click, and asks for each value. It
+saves them where they're needed: `.env` for local use, GitHub Actions secrets or variables for CI
+([7\:27](https://www.youtube.com/watch?v=gaDdrDdczO4&t=447s)). Run it in your own terminal: it's a
+plain script, so the keys you paste don't pass through Claude.
+
+Delete the script afterwards, unless others will need the same setup.
+
+### /to-questionnaire: when the answer is someone else's
+
+Use it when a grilling session asks things only a colleague or client can answer. It asks you who the
+questions are for and what you need back, then writes a Markdown file to send them or go through
+together ([8\:58](https://www.youtube.com/watch?v=gaDdrDdczO4&t=538s)). Bring the answers back into
+the session.
+
+### writing-for-agents: for CLAUDE.md and skills
+
+It loads when Claude edits a skill, `CLAUDE.md`, or `AGENTS.md`. You can also call it yourself to slim
+down a `CLAUDE.md` that has grown too long
+([6\:27](https://www.youtube.com/watch?v=gaDdrDdczO4&t=387s)):
+
+```text
+/mattpocock-skills:writing-for-agents trim CLAUDE.md, move extras into skills
+```
+
+### Where to read more
+
+[aihero.dev/skills](https://www.aihero.dev/skills) documents every skill, with common questions. The
+[AI coding dictionary](https://www.aihero.dev/ai-coding-dictionary) explains the terms they use, such
+as *ticket* and *smart zone*. The skills also work in Codex; the
+[README](https://github.com/mattpocock/skills#installation-30-second-setup) has the install commands.
+
+## Between phases: continue, clear, or hand off?
+
+Decide when a phase ends, not in the middle of one. Take the first that fits:
+
+1. **Continue** if the next phase needs this conversation, or there's plenty of room left. Matt's
+   ceiling is about 150k tokens.
+2. **`/clear`** if nothing here matters to what's next.
+3. **`/handoff`** if the work is moving: to another tool, another directory, or a colleague.
+4. **A subagent** if the task can run without you.
+5. **`/compact`** otherwise, and say what comes next: `/compact we're going to QA this area`.
+
+[Context and cost](/workflow/context-and-cost) explains why long sessions get worse.
+
+## Upgrading from 1.2
+
+- **Rename `CONTEXT.md` to `GLOSSARY.md`**, and `CONTEXT-MAP.md` to `GLOSSARY-MAP.md`. The skills no
+  longer look for the old names.
+
+  ```bash
+  git mv CONTEXT.md GLOSSARY.md
+  ```
+
+- **`resolving-merge-conflicts` is gone**, with no replacement.
+- **Check project-level installs.** `claude plugin list` shows a version per install, and a project
+  can sit on an older one than your user-level copy. Update it from inside that project:
+
+  ```bash
+  claude plugin update mattpocock-skills@claude-plugins-official --scope project
+  ```
+
+## This or Superpowers?
+
+They cover the same ground and differ in who drives. [Superpowers](/workflow/superpowers) fires on
+its own at the start of every conversation. Here you start each step, so small tasks carry no extra
+process. Pick one per project: running both means two sets of planning and TDD instructions competing
+for the same task.
+
+<CardGroup cols={2}>
+  <Card title="Skills" href="/reference/skills" icon="sparkles">
+    What a skill is, and how the plugin prefix works.
+  </Card>
+  <Card title="Superpowers" href="/workflow/superpowers" icon="zap">
+    The alternative that runs itself.
+  </Card>
+</CardGroup>

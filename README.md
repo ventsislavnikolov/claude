@@ -8,7 +8,7 @@ Astro.
 
 ## Requirements
 
-Node.js 26.13.0 or a newer 26.x (pinned in `.nvmrc`) and `pnpm`.
+Node.js 26.13.0 or a newer 26.x (`.nvmrc` pins 26.14.0) and `pnpm`.
 
 ## Running
 
