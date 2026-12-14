@@ -14,8 +14,15 @@ that fit together into one route from idea to merged PR.
 /grill-with-docs → /to-spec → /to-tickets → /implement-spec → pr → /retro
 ```
 
-You rarely need the whole route. A change that fits in one session is just `/grill-with-docs`, then
-`/implement`.
+You rarely need the whole route. Think about how big the diff will be:
+
+- **Tiny** — just ask for it. No skill needed.
+- **Fits in one session** — `/grill-with-docs`, then `/implement`.
+- **Bigger, or you can't tell** — start with `/grill-with-docs` anyway. If it keeps growing, switch to
+  [`/wayfinder`](#wayfinder-when-the-plan-wont-fit-in-one-session).
+
+To see the whole route on a real feature, watch Matt
+[build one from start to finish](https://www.youtube.com/watch?v=jVBlkOF8sHk) (November 2026, 70 minutes).
 
 :::note
 Checked against plugin **v1.3.1** and Matt's
@@ -58,6 +65,9 @@ against your coding standards and the original spec. Use the full name to get hi
 `/mattpocock-skills:code-review`. The prefix works for every skill on this page.
 :::
 
+Put the skill's name **first** in your message: `/to-spec let's write it up`. In the middle of a
+sentence it doesn't run the skill; it only [allows Claude to](https://code.claude.com/docs/en/skills#where-you-write-the-skills-name).
+
 ## The main flow
 
 <Steps>
@@ -85,7 +95,7 @@ against your coding standards and the original spec. Use the full name to get hi
   </Step>
   <Step title="/implement or /implement-spec — build it">
     Both build test-first with `tdd` (`/implement` does so where it can) and finish with `code-review`.
-    The next section covers which to pick.
+    [Three ways to work through tickets](#three-ways-to-work-through-tickets) covers which to pick.
   </Step>
   <Step title="pr — make it easy to review">
     Claude uses this whenever it writes a PR description. You don't call it.
@@ -100,9 +110,46 @@ spec and tickets are written from the actual conversation and not a summary of i
 you get close to 150k tokens first, `/compact` at the end of the current phase and carry on. After
 `/to-tickets`, every ticket starts fresh.
 
+With `/implement-spec` you can keep the same session: run `/compact`, then `/implement-spec`. By then
+the decisions are saved in the spec, the tickets, and the glossary, so compacting loses very little
+(full feature video, [46\:27](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=2787s)).
+
+## Steering a grilling session
+
+Claude asks the questions, but you run the conversation. These are the moves Matt uses in the
+[full feature video](https://www.youtube.com/watch?v=jVBlkOF8sHk):
+
+1. **Open with the problem, not the solution.** Say what annoys you today and why. A finished solution
+   leaves Claude nothing to improve on ([5\:31](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=331s)).
+2. **Settle the names early.** What you call things becomes tables and modules later. If two words
+   clash, or a word isn't one you'd say out loud, object. Matt turned down *thumbnail drawing* because
+   the app already had *diagrams* ([21\:01](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=1261s)).
+3. **Can't pick a name? Ask for scenario testing.** Claude puts each candidate into real sentences about
+   the app and shows where it misleads ([22\:30](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=1350s)).
+4. **Zoom in on the hard question, then back out.** Go one question at a time while it matters, then
+   return to full rounds ([16\:00](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=960s)).
+5. **Say "I don't know".** Think out loud and let Claude argue the options. If only seeing it will
+   settle it, ask for a prototype and keep grilling while a subagent builds it.
+6. **Question the ADRs.** A decision earns one when it's hard to reverse, surprising later, and a real
+   trade-off. Ask why Claude wants to write it.
+7. **Stop when you only say yes.** A round where you agree with everything means you're aligned. You
+   can also end it sooner; there's no need to answer every question it can think of
+   ([38\:30](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=2310s)).
+
+```text
+Let's focus on this one. Ask me one question at a time until I say otherwise.
+```
+
+```text
+Give me three names for this and scenario-test them
+against the terms in GLOSSARY.md.
+```
+
+Small problems you notice along the way belong in your issue tracker, not in this feature.
+
 ## Three ways to work through tickets
 
-From the video ([0\:26](https://www.youtube.com/watch?v=BsJGo1wFTvQ&t=26s)):
+From the v1.3 walkthrough ([0\:26](https://www.youtube.com/watch?v=BsJGo1wFTvQ&t=26s)):
 
 | Way | Who runs the loop | Pick it when |
 | --- | --- | --- |
@@ -160,6 +207,17 @@ check script that nothing runs, bloated `CLAUDE.md` instructions, commands that 
 - **Prefer a check to a rule.** If a linter, hook, or CI job can catch the mistake, add that. Keep
   `CODING_STANDARDS.md` for judgement calls.
 
+After a big feature, give it your PR review comments too. It reads the saved sessions from disk, so
+this works even after `/compact` (full feature video, [58\:32](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=3512s)):
+
+```text
+/retro look at every session that worked on this feature, and pull in my
+review comments from the PRs
+```
+
+In that video, Matt's 12 comments had one cause: the written standards didn't cover them, and the existing code
+did the opposite. File the suggestions you agree with as separate issues, and drop the rest.
+
 ## Starting from somewhere else
 
 | Situation | Start with | Then |
@@ -203,7 +261,9 @@ How to get the most out of it:
    search bar used about 100k tokens, so he ran `/compact` before giving feedback.
 4. **Build the real thing separately.** The winner gets rewritten properly, with tests and error
    handling. The prototype stays on a `prototype/<name>` branch, linked from the issue, so whoever
-   implements it can look at working code and not only a description.
+   implements it can look at working code and not only a description. Check for copied shortcuts in
+   review: it's a [known problem](https://github.com/mattpocock/skills/issues/1445) that agents paste
+   prototype code into the real feature.
 
 In the middle of planning, prototype in a separate session so it doesn't fill up the one you're
 planning in: `/handoff` out, build the prototype, then `/handoff` the answer back.
@@ -284,7 +344,8 @@ That also makes rounds easy to dictate. A question that depends on another one w
 round, so you never answer something an earlier answer would have settled
 ([4\:01](https://www.youtube.com/watch?v=gaDdrDdczO4&t=241s)).
 
-If rounds are too much at once, add this line to `~/.claude/CLAUDE.md`:
+If rounds are always too much at once, add this line to `~/.claude/CLAUDE.md`. To slow down for only
+one topic, [say so in the session](#steering-a-grilling-session).
 
 ```text
 When grilling, ask one question at a time.
