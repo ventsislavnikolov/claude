@@ -175,6 +175,60 @@ Converting to Markdown first is usually a large reduction — enough that it's w
 for anything long. The exception is when the layout *is* the content, or you need OCR or vision; then
 give it the original.
 
+## Code Mode: fewer round trips (experimental)
+
+Normally Claude calls one tool, reads the whole result, and decides what to do next. Ten steps means ten
+results in your context, and each is re-read on every later turn. With **Code Mode**, Claude writes a
+short JavaScript program that makes the calls, runs independent ones in parallel, and returns only the
+part Claude needs.
+
+Try it for one session:
+
+```bash
+CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude
+```
+
+To keep it on, add the variable to `~/.claude/settings.json`. A project's settings file can't turn it on.
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"
+  }
+}
+```
+
+Claude Code asks you to confirm the first time. After that, look for `Code Mode (experimental) is on`
+near the top of the session. `Ctrl+O` shows the code Claude wrote.
+
+[Chase AI's test](https://www.youtube.com/watch?v=IyuUR51Mu4I&t=294s) (November 2026, v2.1.327) ran the
+same three tasks with it on and off:
+
+| Task | Tokens read | Context at the end | Time |
+| --- | --- | --- | --- |
+| Search across FastAPI | 93K instead of 253K | 48K instead of 77K | 21 s instead of 25 s |
+| One question about a README | 35% fewer | 52K instead of 83K | **Slower**: 15 s instead of 11 s |
+| A new feature in Django | 660K instead of 2.3M | 77K instead of 112K | 27% faster |
+
+It's one person's setup with only a few runs, so trust the direction more than the numbers. "71% fewer tokens
+read" also isn't "71% cheaper": re-reads are mostly [cached](#prompt-caching), so they were already cheap.
+
+**Worth trying for** the same change across many files, searches that need filtering, and independent
+commands that can run together. For a quick question, it adds a step.
+
+:::warning[Before you leave it on]
+- **Terminal only.** It doesn't work in the Desktop app, the VS Code panel, or cloud sessions, or with
+  computer use or Claude in Chrome. Remote Control works from v2.1.339.
+- **Auto mode checks the program, not each call.** It can't see values worked out while the code runs.
+  For commands you always want to approve, add an `ask` rule such as `Bash(git push *)`.
+- **It can change or disappear** in any release.
+:::
+
+:::note
+Checked against the [official docs](https://code.claude.com/docs/en/code-mode) and the changelog for
+**v2.1.346** (December 2026). It needs v2.1.323 or newer and Opus 5.5, Sonnet 5.5, Haiku 5.5, or Fable 5.2.
+:::
+
 ## Session chaining
 
 A big project does not have to be one session. Split it along the natural seams and hand off between
