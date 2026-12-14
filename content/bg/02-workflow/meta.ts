@@ -17,5 +17,6 @@ export default defineMeta({
     "matt-pocock-workflow",
     "code-to-pr",
     "hands-off-sessions",
+    "home-repo",
   ],
 });

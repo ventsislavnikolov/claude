@@ -47,6 +47,7 @@ skills.
 | `/resume` | Opens a list of previous sessions and continues the one you pick — with all of its context. | `/resume` |
 | `/memory` | Opens the memory files (project- and user-level `CLAUDE.md`) for editing in your editor. | `/memory` |
 | `/cd` | Moves the session to a new working directory — every tool call and relative path resolves from there. Handy for hopping between projects without restarting. | `/cd ../claude-library` |
+| `/add-dir` | Lets Claude read and edit another folder in this session, and loads its skills. Its `CLAUDE.md`, hooks, and deny rules don't load. For regular work across repos, see [Home repo](/workflow/home-repo). | `/add-dir ../api` |
 
 :::tip[When to `/clear`, when to `/compact`]
 `/clear` — when the next task has nothing to do with the last one. `/compact` — when you're
