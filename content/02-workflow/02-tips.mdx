@@ -202,8 +202,10 @@ git worktree remove ../proj-feature-auth
 ```
 
 :::warning
-Each worktree is a separate directory — dependencies (`node_modules`) and `.env` files have to be
-installed and copied again.
+Each worktree is a separate directory, so dependencies (`node_modules`) have to be installed again.
+`.env` files are missing too. To have Claude Code copy them into the worktrees it creates, list them in
+a `.worktreeinclude` file in the project root — same syntax as `.gitignore`. With plain
+`git worktree add`, copy them yourself.
 :::
 
 ## Subagents for large tasks

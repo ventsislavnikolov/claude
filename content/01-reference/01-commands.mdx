@@ -62,6 +62,7 @@ continuing the same work but the context has grown heavy.
 | `/status` | Prints diagnostics: account, active model, version, working directory, connected services. | `/status` |
 | `/statusline` | Sets up the line at the bottom of the terminal. Describe what you want on it — model, context percentage, cost, branch — and it generates the script. A permanent readout instead of running `/context` and `/cost` by hand. | `/statusline show model, context % and cost` |
 | `/cost` | Shows the tokens used and the cost of the current session. | `/cost` |
+| `/voice` | Dictate prompts instead of typing them. Hold `Space` to record; `/voice tap` switches to tap-to-record. Needs a Claude.ai account, and Bulgarian isn't a supported language. | `/voice` |
 | `/login` | Sign in or switch Anthropic accounts. | `/login` |
 | `/help` | Lists every available command with a one-line description. | `/help` |
 | `/checkup` | Audits and tunes your whole setup: removes unused skills/MCPs/plugins to save context, dedups and splits `CLAUDE.md` into nested files + skills, turns off slow hooks, updates Claude Code, and pre-approves frequently denied read-only commands. Confirms every change first. | `/checkup` |
@@ -79,7 +80,11 @@ Announced by Boris Cherny (August 2026). Not present in older builds — if it's
 | `/hooks` | Configures hooks — commands that run automatically before or after certain events. | `/hooks` |
 | `/mcp` | Manages MCP servers: connection status, available tools, OAuth authentication. | `/mcp` |
 | `/permissions` | Review and edit the permission rules — what's allowed, what asks, and what's denied. | `/permissions` |
-| `/review` | Reviews a pull request and leaves comments on the code. | `/review 271` |
+| `/code-review` | Looks for bugs in your branch, or in a PR, branch, or path you name. `--fix` applies the findings, `--comment` posts them on the PR. `/review` is the same command. | `/code-review high 271` |
+| `/verify` | Builds and runs the app to confirm a change works, instead of relying on tests. | `/verify` |
+| `/ship` | Opens the PR if there isn't one, reviews it, then fixes failing checks and answers comments. You merge. See [From code to PR](/workflow/code-to-pr). | `/ship` |
+| `/steward` | The second half of `/ship`: looks after a PR that's already open, with no review first. | `/steward 271` |
+| `/autofix-pr` | The same kind of follow-up from a cloud session, so your computer can be off. | `/autofix-pr only fix lint and type errors` |
 | `/loop` | Reruns a prompt on an interval inside the same session, interrupting you only when something needs attention. Also takes one-off reminders in plain language. | `/loop 5m check the deployment` |
 | `/goal` | Sets a condition Claude checks before it's allowed to stop. If the condition isn't met it keeps going, counting iterations. `/goal` alone shows the active goal, elapsed time, turns, and tokens; `/goal clear` ends it early. Needs a trusted workspace. | `/goal all tests pass and the linter is clean` |
 | `/workflows` | Browses running and completed [dynamic workflows](/workflow/dynamic-workflows) — live per-agent token usage, tools, and elapsed time, with the option to stop a run or save it as a command. | `/workflows` |
