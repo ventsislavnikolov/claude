@@ -92,9 +92,56 @@ The built-in `/ship` and `/steward` win over personal skills with the same name.
 `CLAUDE_CODE_DISABLE_SHIP` to `"1"` under `env` in `settings.json`. It turns off both.
 :::
 
+## Split a PR that's too big to review
+
+Claude can build a feature in one go and hand you 21,000 new lines. Matt Pocock did exactly that, then had
+it cut into a **stack**: small PRs, each built on the one before
+([48\:43](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=2923s)).
+
+```text
+Split this PR into a stack of small PRs I can review one by one.
+- Make each one easy to revert, and safe to merge on its own.
+- Put anything hard to undo, like a database migration, in its own tiny PR.
+- Keep the feature behind a flag. The last PR turns it on.
+Show me the plan first, with the lines of code in each PR.
+```
+
+- **Ask for the plan first.** The line counts show which PR is still too big. Matt's last one was, so
+  Claude split it into four.
+- **Read the hard-to-undo one most carefully.** Here it was about 35 lines: new database columns that
+  nothing used yet. That's the one Matt calls mandatory to review ([57\:01](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=3421s)).
+- **The flag makes launch day boring.** Old and new code run side by side, and if something breaks you
+  switch it off. Plan a small PR to remove the flag later.
+- **Merge them in order, then try the real feature.** Small clean PRs don't prove the whole thing works.
+
+## Turn review comments into checks
+
+When you dislike something in Claude's code, fixing that line helps once. A rule stops it from coming
+back ([52\:30](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=3150s)). So while you review, write comments about the pattern:
+
+```text
+Ban raw fetch() outside the API client. Find a lint rule for it and ratchet it.
+```
+
+**Ratchet** means the old cases may stay for now, but no new ones get in, and the number only goes
+down. That's how you add a rule to a project that already breaks it 2,000 times.
+
+When you're done, hand all the comments to
+[`/retro`](/workflow/matt-pocock-workflow#retro-fix-the-environment-not-the-code), or just ask Claude to
+turn them into rules.
+
+**Long code comments are a clue.** Agents often explain a workaround instead of fixing it, and the
+comment makes it look fine ([64\:30](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=3870s)). Ask Claude to sort them:
+
+```text
+Go through the comments in src/features/diagrams. For each one, pick:
+delete it (the code already says it), fix the workaround it explains,
+or move the reason to an ADR. Show me the list before changing anything.
+```
+
 ## Give the review loop a limit
 
-In the video, [Greptile](https://www.greptile.com) scores each PR and its `greploop` skill keeps fixing
+In Ras Mic's video, [Greptile](https://www.greptile.com) scores each PR and its `greploop` skill keeps fixing
 until the score is 5/5 ([14\:20](https://www.youtube.com/watch?v=T1dQhQAm8Tc&t=860s)). The idea works
 with any review bot, but a score is easy to chase for its own sake. Three rules keep it useful:
 
@@ -108,8 +155,8 @@ A clean bot review means the PR is ready for **you** to read, not that it's read
 
 ## Start before you've read the bug
 
-For live apps, they hand a reported bug to a cloud agent first and read it second
-([7\:26](https://www.youtube.com/watch?v=T1dQhQAm8Tc&t=446s)), so there's often a PR by the time they
+For live apps, Ras Mic's advice is to hand a reported bug to a cloud agent first and read it second
+([7\:26](https://www.youtube.com/watch?v=T1dQhQAm8Tc&t=446s)), so there's often a PR by the time you
 understand the problem. With Claude Code:
 
 ```bash

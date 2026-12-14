@@ -95,9 +95,59 @@ the same screenshot again. Put both in the PR description.
 сложи `CLAUDE_CODE_DISABLE_SHIP` със стойност `"1"` под `env` в `settings.json`. Това изключва и двата.
 :::
 
+## Раздели PR, който е твърде голям за ревю
+
+Claude може да направи цяла функционалност наведнъж и да ти даде 21 000 нови реда. Точно това се случва
+при Matt Pocock, който после го кара да ги раздели на **stack**: малки PR-и, всеки върху предишния
+([48\:43](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=2923s)).
+
+```text
+Split this PR into a stack of small PRs I can review one by one.
+- Make each one easy to revert, and safe to merge on its own.
+- Put anything hard to undo, like a database migration, in its own tiny PR.
+- Keep the feature behind a flag. The last PR turns it on.
+Show me the plan first, with the lines of code in each PR.
+```
+
+- **Първо поискай плана.** Броят редове показва кой PR още е твърде голям. При Matt това е последният
+  и Claude го разделя на четири.
+- **Чети най-внимателно този, който трудно се връща.** Тук той е около 35 реда: нови колони в базата,
+  които още нищо не ползва. Според Matt само неговото ревю е задължително
+  ([57\:01](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=3421s)).
+- **С flag пускането минава спокойно.** Старият и новият код работят един до друг и ако нещо се счупи,
+  го изключваш. Предвиди и малък PR, който после да махне flag-а.
+- **Слей ги по ред, после пробвай истинската функционалност.** Малките чисти PR-и не доказват, че
+  цялото работи.
+
+## Превърни коментарите от ревюто в проверки
+
+Когато нещо в кода на Claude не ти харесва, поправката на този ред помага веднъж. Правилото не му
+позволява да се върне ([52\:30](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=3150s)). Затова, докато ревюираш, пиши коментари за самия модел
+на писане:
+
+```text
+Ban raw fetch() outside the API client. Find a lint rule for it and ratchet it.
+```
+
+**Ratchet** значи, че старите случаи засега остават, но нови не влизат и броят им само намалява. Така
+добавяш правило в проект, който вече го нарушава 2000 пъти.
+
+Накрая дай всички коментари на
+[`/retro`](/bg/workflow/matt-pocock-workflow#retro-оправи-средата-не-кода) или просто помоли Claude да
+ги превърне в правила.
+
+**Дългите коментари в кода са знак.** Агентите често обясняват заобиколното решение, вместо да го
+оправят, и с коментара то изглежда наред ([64\:30](https://www.youtube.com/watch?v=jVBlkOF8sHk&t=3870s)). Помоли Claude да ги сортира:
+
+```text
+Go through the comments in src/features/diagrams. For each one, pick:
+delete it (the code already says it), fix the workaround it explains,
+or move the reason to an ADR. Show me the list before changing anything.
+```
+
 ## Сложи граница на цикъла с ревюта
 
-Във видеото [Greptile](https://www.greptile.com) дава оценка на всеки PR, а неговият skill `greploop`
+Във видеото на Ras Mic [Greptile](https://www.greptile.com) дава оценка на всеки PR, а неговият skill `greploop`
 поправя, докато оценката стане 5/5 ([14\:20](https://www.youtube.com/watch?v=T1dQhQAm8Tc&t=860s)).
 Идеята работи с всеки бот за ревю, но е лесно да започнеш да гониш самата оценка. Три правила пазят
 цикъла полезен:
@@ -112,7 +162,7 @@ the same screenshot again. Put both in the PR description.
 
 ## Започни, преди да си прочел бъга
 
-Съветът от видеото за приложения с реални потребители: първо дай бъга на cloud агент, после го прочети
+Съветът на Ras Mic за приложения с реални потребители: първо дай бъга на cloud агент, после го прочети
 ([7\:26](https://www.youtube.com/watch?v=T1dQhQAm8Tc&t=446s)). Така често вече има PR, докато разбереш
 какъв е проблемът. С Claude Code:
 
