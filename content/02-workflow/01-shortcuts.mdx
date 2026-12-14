@@ -29,10 +29,11 @@ in `settings.json`:
 
 | Mode | Behavior |
 | --- | --- |
-| `default` | Asks for permission before every action that changes something. |
+| `auto` | Works without asking, while a separate classifier checks each action and blocks risky ones. **New sessions start here** (v2.1.283 or newer). |
+| `default` | **Manual mode** — asks for permission before every action that changes something. |
 | `acceptEdits` | Accepts file edits automatically, but still asks about everything else. |
 | `plan` | **Plan mode** — Claude only reads and thinks, changing nothing. You get a plan first. |
-| `bypassPermissions` | Asks for nothing. Be careful where you use it. |
+| `bypassPermissions` | Asks for almost nothing. Only for a container or VM you can throw away. Not in the cycle unless you start with it. |
 
 :::warning[Plan mode is the most underrated mode]
 For any change that will touch more than two or three files, start in plan mode. You read the plan,
@@ -43,8 +44,8 @@ correct it in one message, and only then let it run. It saves far more time than
 `bypassPermissions` (and `--dangerously-skip-permissions`) is fast because it stops asking. You can
 have that speed without the blast radius: use `/permissions` to explicitly **allow** the commands you
 know are safe and explicitly **deny** the destructive ones. Deny wins over allow, so a broad allow
-rule can't accidentally re-enable an `rm`. After a week of adding rules as they come up, most
-sessions stop prompting anyway.
+rule can't accidentally re-enable an `rm`. With auto mode on, you mostly need the deny rules — see
+[Letting Claude work alone](/workflow/hands-off-sessions#say-no-can-i-take-it-back).
 :::
 
 ### The double Esc
@@ -60,7 +61,6 @@ the wrong branch.
 | Prefix | What it does | Example |
 | --- | --- | --- |
 | `!` | Runs a shell command directly, without going through the model. The output stays in the context. | `!git status` |
-| `#` | Writes a note to memory (`CLAUDE.md`). You're asked which memory file it should go into. | `# always use pnpm, never npm` |
 | `@` | Mentions a file or directory — its contents enter the context. Has autocomplete. | `@src/api/client.ts` |
 | `/` | A slash command. | `/compact` |
 
@@ -69,14 +69,15 @@ the wrong branch.
     `!git diff --stat` is faster and cheaper than "show me what I changed" — no round trip to the
     model.
   </Step>
-  <Step title="`#` for rules you keep repeating">
-    The moment you catch yourself explaining the same thing twice, write it down with `#`. The next
-    session already knows it.
-  </Step>
   <Step title="`@` instead of a description">
     `@convex/schema.ts` is more precise than "look at the schema file" and saves a search.
   </Step>
 </Steps>
+
+:::note[The `#` prefix is gone]
+It used to write a note to `CLAUDE.md` and was removed in v2.0.70. Ask instead: *"add to CLAUDE.md: always
+use pnpm"*.
+:::
 
 ## Small things that help
 
