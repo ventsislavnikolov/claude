@@ -11,9 +11,9 @@
     "validate": "blume validate"
   },
   "devDependencies": {
-    "blume": "^1.2.1"
+    "blume": "^2.3.2"
   },
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=26.15.1 <27"
   }

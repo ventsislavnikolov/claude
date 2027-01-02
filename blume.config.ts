@@ -1,4 +1,5 @@
 import { defineConfig } from "blume";
+import { orama } from "blume/search";
 
 export default defineConfig({
   title: "Claude Library",
@@ -27,9 +28,7 @@ export default defineConfig({
     mode: "dark",
   },
 
-  search: {
-    provider: "orama",
-  },
+  search: orama(),
 
   markdown: {
     code: {
